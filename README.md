@@ -1,39 +1,63 @@
 # Stageleaf
 
-直接运行 `stageleaf`，无需手动暂存。默认比较 HEAD 和当前工作区，包含已暂存、未暂存以及 Git 未忽略的新文件。部分暂存时显示最终内容，已抵消的修改不会出现。支持首次提交前的仓库。
+**English** · [简体中文](README.zh-CN.md)
 
-运行 `stageleaf --staged` 只查看将要提交的内容。
+Review local Git changes in your browser before you commit. Run `stageleaf` to see all your changes in one continuous diff, including new files. No staging required.
 
-## 快速开始
+**Try the demo** by opening [docs/index.html](docs/index.html) locally after cloning the repository. It includes seven fictional changes to a blog called Fieldnotes and works offline. The interface is currently in Simplified Chinese.
 
-需要 Node.js 20+ 和 Git。在工具目录执行
+## Quick start
+
+You'll need Node.js 20 or later and Git. From the Stageleaf directory, run:
 
 ```sh
 npm ci
-npm start -- /path/to/repository
+npm start -- /path/to/your/repository
 ```
 
-也可以在工具目录执行一次 `npm link`，然后在任意 Git 仓库运行 `stageleaf`。默认打开浏览器，传入 `--no-open` 可只打印地址。按 Ctrl+C 停止。
+To use the command from any Git working tree, run `npm link` once in the Stageleaf directory. Then switch to the project you want to review:
 
-## 评审
+```sh
+cd /path/to/your/repository
+stageleaf
+```
 
-- 左侧文件树定位文件，按 / 搜索路径。双栏左侧是提交基线，右侧默认是工作区内容。
-- 点击文件名折叠，选择 3、15、100 行上下文，或切换单栏。成对修改按顺序对齐，高亮共同前后缀之间的变化。
-- 勾选「已查看」自动折叠。进度按仓库、路径和 Git 对象保存在当前浏览器的 localStorage。不同端口不共享进度。
-- 保存文件后点击 ↻ 更新。已查看标记只用于个人记录，不会提交或更改文件。
+Stageleaf opens your browser automatically. Add `--no-open` to print the local URL without opening a browser. Press `Ctrl+C` in the terminal to stop the server.
 
-## 边界与开发
+## Choose what to review
 
-服务仅监听 127.0.0.1，优先使用 4876 端口，占用时自动换端口。请勿分享带随机路径的访问链接或将端口公开。默认模式在临时索引和临时对象目录中执行 git add -A，结束后清理，不改动真实暂存区。Git clean 过滤器（如 LFS）可能运行并产生额外缓存，仅在可信本地仓库运行。
+| Command | What you see |
+| --- | --- |
+| `stageleaf` | The difference between `HEAD` and your working tree, including staged edits, unstaged edits, and new files that Git doesn't ignore. |
+| `stageleaf --staged` | The difference between `HEAD` and your Git index. Use this to check what your next commit will contain. |
 
-文本按 UTF-8 解析，二进制仅显示摘要。Git 输出上限 64 MiB，大型补丁可能使浏览器卡顿。暂不支持冲突合并。运行 `npm test` 在临时仓库执行集成测试。
+If you stage a line and then edit it again, the default view shows the latest version on disk. If the second edit restores the original line, it disappears from the default diff but remains visible in `--staged`. Both modes work before your first commit.
 
-MIT
+## Review a diff
 
-## 静态演示
+- Press `/` to search file paths. Select a file in the tree to jump to its diff.
+- In split view, the left side shows the baseline and the right side shows the version you're reviewing. Switch to unified view or choose 3, 15, or 100 lines of context. Stageleaf pairs changed lines in order and highlights the text between their common prefix and suffix.
+- Click a file heading to collapse it. Check **已查看** (Viewed) to mark it as reviewed and collapse it. Select **仅看未查看** (Unreviewed only) to focus on the remaining files.
+- Save your edits, then click **↻** to refresh. Review marks live in your browser's local storage, keyed by repository, path, and Git object IDs. A changed file needs a fresh review. Progress is separate across browsers and ports.
 
-直接打开 [docs/index.html](docs/index.html) 即可离线体验。页面内嵌虚构博客 Fieldnotes 的 7 个文件变更、样式和高亮脚本。评审进度仅保存在访问者的浏览器中。
+## How local review works
 
-部署时可将 `docs/index.html` 上传到静态托管服务。使用 GitHub Pages 时，在仓库 Settings → Pages 中选择 Deploy from a branch，选择包含此文件的分支及 `/docs` 目录，保存即可。
+The server listens on `127.0.0.1` and uses port `4876` when available. If that port is busy, it picks another one. Keep the randomized review URL private and avoid exposing the port.
 
-修改界面或 `demo.js` 中的示例后，运行 `npm ci && npm run demo`，将更新后的 `docs/index.html` 一并提交。生成脚本仅对比内置示例，不读取当前仓库的 Git 变更。
+The default mode runs `git add -A` with a temporary index and object directory, then removes them after generating the diff. Your actual staging area stays intact. Git clean filters such as Git LFS can run and create their own caches. Use Stageleaf only with trusted repositories.
+
+Stageleaf reads text as UTF-8 and shows summaries for binary files. Git output is limited to 64 MiB. Large patches can slow down the browser. Merge conflict resolution is currently unsupported.
+
+## Development
+
+Run `npm test` to execute the integration tests in temporary Git repositories.
+
+### Build and publish the demo
+
+Run `npm ci` and `npm run demo` after changing the interface or the fixtures in [demo.js](demo.js). Commit the regenerated [docs/index.html](docs/index.html) alongside your changes. The generator compares only the built-in examples. The resulting page includes all styles, scripts, and sample diffs in one file.
+
+Upload the HTML file to any static host. For GitHub Pages, go to **Settings → Pages**, choose **Deploy from a branch**, select the branch containing the demo and the **/docs** folder, then save.
+
+## License
+
+[MIT](LICENSE)
