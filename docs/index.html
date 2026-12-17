@@ -4,7 +4,7 @@
     name="viewport"
     content="width=device-width, initial-scale=1"
   />
-  <title>Stageleaf · 在线演示评审</title>
+  <title>Stageleaf · 本地变更评审</title>
   <style>* {
   box-sizing: border-box;
 }
@@ -344,6 +344,103 @@ code {
 .file-toggle[aria-expanded="true"] svg {
   transform: rotate(90deg);
 }
+
+#language {
+  font-size: 13px;
+  font-weight: 500;
+  justify-content: center;
+  min-width: 46px;
+}
+#context,
+#language {
+  height: 33px;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+#context:hover,
+#language:hover {
+  border-color: #95caba;
+  background: #f5fbf8;
+}
+#context:focus-visible,
+#language:focus-visible,
+#context:open {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px #00835b1a;
+}
+@supports (appearance: base-select) {
+  #context,
+  #context::picker(select) {
+    appearance: base-select;
+  }
+  #context {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-inline: 11px;
+    font-size: 13px;
+  }
+  #context::picker-icon {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border: solid #5c6c76;
+    border-width: 0 1.6px 1.6px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  #context:open::picker-icon {
+    transform: translateY(2px) rotate(225deg);
+    border-color: var(--green);
+  }
+  #context::picker(select) {
+    margin-top: 6px;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: white;
+    box-shadow:
+      0 8px 24px #172d4221,
+      0 2px 5px #172d420a;
+  }
+  #context option {
+    padding: 7px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font: inherit;
+    gap: 14px;
+  }
+  #context option:hover,
+  #context option:focus-visible {
+    background: #f1f5f7;
+  }
+  #context option:checked {
+    background: #e1f6ed;
+    color: #07684e;
+    font-weight: 500;
+  }
+  #context option::checkmark {
+    order: 1;
+    margin-left: auto;
+  }
+}
+@media (max-width: 1250px) {
+  header {
+    padding-inline: 10px;
+    gap: 5px;
+    font-size: 13px;
+  }
+  header strong {
+    margin-right: 4px;
+  }
+  header progress {
+    width: 44px;
+  }
+  #repo {
+    max-width: 10vw;
+  }
+}
 </style>
   <header>
     <button id="sidebar" title="切换文件树">◧</button>
@@ -363,13 +460,14 @@ code {
     >
     <span id="repo"></span><small id="scope"></small><span id="stats"></span>
     <div class="space"></div>
+    <button id="language"></button>
     <select id="context" aria-label="上下文">
       <option value="3">上下文 3 行</option>
       <option value="15">上下文 15 行</option>
       <option value="100">上下文 100 行</option>
     </select>
     <button id="mode">切换单栏</button><button id="fold">全部折叠</button
-    ><button id="refresh" title="刷新在线演示">↻</button>
+    ><button id="refresh" title="刷新本地变更">↻</button>
     <progress value="0"></progress><span id="count"></span
     ><button id="next">下一未读</button>
   </header>
@@ -381,10 +479,10 @@ code {
         placeholder="搜索文件     /"
         aria-label="搜索文件"
       />
-      <label><input type="checkbox" id="pending" /> 仅看未查看</label>
+      <label><input type="checkbox" id="pending" /><span id="pendingLabel"></span></label>
       <nav></nav>
     </aside>
-    <main>读取在线演示…</main>
+    <main>读取本地变更…</main>
   </div>
   <script>/*BSD 3-Clause License
 
@@ -1769,6 +1867,77 @@ aliases:["yml"],contains:m}}});const Ve=te;for(const e of Object.keys(Xe)){
 const n=e.replace("grmr_","").replace("_","-");Ve.registerLanguage(n,Xe[e])}
 return Ve}()
 ;"object"==typeof exports&&"undefined"!=typeof module&&(module.exports=hljs);</script>
+  <script>globalThis.stageleafLocales = {
+  en: {
+    title: "Local review",
+    demo: "Demo",
+    tree: "Toggle file tree",
+    refresh: "Refresh changes",
+    search: "Search files",
+    pending: "Unreviewed only",
+    context: (n) => n + " lines of context",
+    mode: "Unified",
+    split: "Split",
+    fold: "Collapse all",
+    unfold: "Expand all",
+    next: "Next unreviewed",
+    complete: "Review complete",
+    viewed: "Viewed",
+    loading: "Loading changes…",
+    error: "Could not load changes. Check the terminal and refresh.",
+    empty: "No local changes",
+    emptyIndex: "No staged changes",
+    allDone: "All files reviewed",
+    noMatch: "No matching files",
+    scope: "All changes",
+    staged: "Staged",
+    count: (n) => n + (n === 1 ? " file" : " files"),
+    collapse: "Collapse",
+    expand: "Expand",
+    metadata: "Metadata only or empty file",
+    language: "Switch to Simplified Chinese",
+    help: "stageleaf [repository] [--staged] [--no-open]\n  --staged   Review staged changes only\n  --no-open  Print the URL without opening a browser",
+    repo: "Specify a Git working tree, e.g. stageleaf ~/work/project",
+    patch: "Could not match Git patch",
+    mismatch: "Unexpected Git patch count",
+    open: "Open the link above manually.",
+  },
+  zh: {
+    title: "本地变更评审",
+    demo: "示例项目",
+    tree: "切换文件树",
+    refresh: "刷新变更",
+    search: "搜索文件",
+    pending: "仅看未查看",
+    context: (n) => "上下文 " + n + " 行",
+    mode: "切换单栏",
+    split: "切换双栏",
+    fold: "全部折叠",
+    unfold: "全部展开",
+    next: "下一未读",
+    complete: "评审完成",
+    viewed: "已查看",
+    loading: "读取变更…",
+    error: "读取失败，请检查终端输出后刷新。",
+    empty: "没有本地变更",
+    emptyIndex: "暂存区为空",
+    allDone: "全部文件已查看",
+    noMatch: "没有匹配的文件",
+    scope: "全部本地变更",
+    staged: "暂存区",
+    count: (n) => n + " 个文件",
+    collapse: "折叠",
+    expand: "展开",
+    metadata: "仅文件元数据变更或空文件",
+    language: "切换到英文",
+    help: "stageleaf [仓库路径] [--staged] [--no-open]\n  --staged   仅评审已暂存的变更\n  --no-open  仅打印地址，不打开浏览器",
+    repo: "请指定 Git 工作目录，例如 stageleaf ~/work/project",
+    patch: "无法匹配 Git 补丁",
+    mismatch: "Git 补丁数量异常",
+    open: "请手动打开上方链接",
+  },
+};
+</script>
   <script>window.stageleafDemo={"3":{"repo":"fieldnotes","files":[{"path":"src/lib/feed.ts","old":"src/lib/feed.ts","key":"stageleaf-demo-v1:src/lib/feed.ts","status":"M","lines":["@@ -11,12 +11,14 @@ export function toCard(story: Story) {","   return {","     id: story.id,","     title: story.title,","+    tags: story.tags.slice(0, 3),","     date: formatDate(story.publishedAt),","   };"," }"," ","-export function getFeed(stories: Story[]) {","+export function getFeed(stories: Story[], tag?: string) {","   return stories","-    .slice(0, 10)","+    .filter(story => !tag || story.tags.includes(tag))","+    .slice(0, 20)","     .map(toCard);"," }"]},{"path":"src/components/StoryCard.tsx","old":"src/components/StoryCard.tsx","key":"stageleaf-demo-v1:src/components/StoryCard.tsx","status":"M","lines":["@@ -1,7 +1,10 @@","+import { TagList } from \"./TagList\";","+"," export function StoryCard({ story }) {","   return (","-    <article>","+    <article className=\"story\">","       <h2>{story.title}</h2>","+      <TagList tags={story.tags} />","       <time>{story.date}</time>","     </article>","   );"]},{"path":"src/components/TagList.tsx","old":"src/components/TagList.tsx","key":"stageleaf-demo-v1:src/components/TagList.tsx","status":"A","lines":["@@ -0,0 +1,13 @@","+export function TagList({ tags }: { tags: string[] }) {","+  if (!tags.length) return null;","+","+  return (","+    <nav className=\"tags\" aria-label=\"文章标签\">","+      {tags.map(tag => (","+        <a key={tag} href={\"/?tag=\" + encodeURIComponent(tag)}>","+          #{tag}","+        </a>","+      ))}","+    </nav>","+  );","+}"]},{"path":"src/styles/feed.css","old":"src/styles/feed.css","key":"stageleaf-demo-v1:src/styles/feed.css","status":"M","lines":["@@ -1,4 +1,10 @@"," .story {","-  padding: 12px;","-  border-bottom: 1px solid #eee;","+  padding: 16px;","+  border-bottom: 1px solid #dde4e8;","+}","+","+.tags {","+  display: flex;","+  flex-wrap: wrap;","+  gap: 8px;"," }"]},{"path":"src/legacy/limit.ts","old":"src/legacy/limit.ts","key":"stageleaf-demo-v1:src/legacy/limit.ts","status":"D","lines":["@@ -1 +0,0 @@","-export const PAGE_SIZE = 10;"]},{"path":"tests/feed.test.ts","old":"tests/feed.test.ts","key":"stageleaf-demo-v1:tests/feed.test.ts","status":"A","lines":["@@ -0,0 +1,11 @@","+import { expect, test } from \"vitest\";","+import { getFeed } from \"../src/lib/feed\";","+","+test(\"按标签筛选文章\", () => {","+  const story = {","+    id: \"1\", title: \"海边的植物\",","+    tags: [\"自然\"], publishedAt: \"2026-07-01\",","+  };","+  expect(getFeed([story], \"自然\")).toHaveLength(1);","+  expect(getFeed([story], \"摄影\")).toHaveLength(0);","+});"]},{"path":"README.md","old":"README.md","key":"stageleaf-demo-v1:README.md","status":"M","lines":["@@ -1,3 +1,4 @@"," # Fieldnotes"," ","-每页展示 10 篇文章。","+每页展示 20 篇文章。","+点击文章标签即可筛选同类内容。"]}]},"15":{"repo":"fieldnotes","files":[{"path":"src/lib/feed.ts","old":"src/lib/feed.ts","key":"stageleaf-demo-v1:src/lib/feed.ts","status":"M","lines":["@@ -1,22 +1,24 @@"," import { formatDate } from \"./date\";"," "," export interface Story {","   id: string;","   title: string;","   publishedAt: string;","   tags: string[];"," }"," "," export function toCard(story: Story) {","   return {","     id: story.id,","     title: story.title,","+    tags: story.tags.slice(0, 3),","     date: formatDate(story.publishedAt),","   };"," }"," ","-export function getFeed(stories: Story[]) {","+export function getFeed(stories: Story[], tag?: string) {","   return stories","-    .slice(0, 10)","+    .filter(story => !tag || story.tags.includes(tag))","+    .slice(0, 20)","     .map(toCard);"," }"]},{"path":"src/components/StoryCard.tsx","old":"src/components/StoryCard.tsx","key":"stageleaf-demo-v1:src/components/StoryCard.tsx","status":"M","lines":["@@ -1,8 +1,11 @@","+import { TagList } from \"./TagList\";","+"," export function StoryCard({ story }) {","   return (","-    <article>","+    <article className=\"story\">","       <h2>{story.title}</h2>","+      <TagList tags={story.tags} />","       <time>{story.date}</time>","     </article>","   );"," }"]},{"path":"src/components/TagList.tsx","old":"src/components/TagList.tsx","key":"stageleaf-demo-v1:src/components/TagList.tsx","status":"A","lines":["@@ -0,0 +1,13 @@","+export function TagList({ tags }: { tags: string[] }) {","+  if (!tags.length) return null;","+","+  return (","+    <nav className=\"tags\" aria-label=\"文章标签\">","+      {tags.map(tag => (","+        <a key={tag} href={\"/?tag=\" + encodeURIComponent(tag)}>","+          #{tag}","+        </a>","+      ))}","+    </nav>","+  );","+}"]},{"path":"src/styles/feed.css","old":"src/styles/feed.css","key":"stageleaf-demo-v1:src/styles/feed.css","status":"M","lines":["@@ -1,4 +1,10 @@"," .story {","-  padding: 12px;","-  border-bottom: 1px solid #eee;","+  padding: 16px;","+  border-bottom: 1px solid #dde4e8;","+}","+","+.tags {","+  display: flex;","+  flex-wrap: wrap;","+  gap: 8px;"," }"]},{"path":"src/legacy/limit.ts","old":"src/legacy/limit.ts","key":"stageleaf-demo-v1:src/legacy/limit.ts","status":"D","lines":["@@ -1 +0,0 @@","-export const PAGE_SIZE = 10;"]},{"path":"tests/feed.test.ts","old":"tests/feed.test.ts","key":"stageleaf-demo-v1:tests/feed.test.ts","status":"A","lines":["@@ -0,0 +1,11 @@","+import { expect, test } from \"vitest\";","+import { getFeed } from \"../src/lib/feed\";","+","+test(\"按标签筛选文章\", () => {","+  const story = {","+    id: \"1\", title: \"海边的植物\",","+    tags: [\"自然\"], publishedAt: \"2026-07-01\",","+  };","+  expect(getFeed([story], \"自然\")).toHaveLength(1);","+  expect(getFeed([story], \"摄影\")).toHaveLength(0);","+});"]},{"path":"README.md","old":"README.md","key":"stageleaf-demo-v1:README.md","status":"M","lines":["@@ -1,3 +1,4 @@"," # Fieldnotes"," ","-每页展示 10 篇文章。","+每页展示 20 篇文章。","+点击文章标签即可筛选同类内容。"]}]},"100":{"repo":"fieldnotes","files":[{"path":"src/lib/feed.ts","old":"src/lib/feed.ts","key":"stageleaf-demo-v1:src/lib/feed.ts","status":"M","lines":["@@ -1,22 +1,24 @@"," import { formatDate } from \"./date\";"," "," export interface Story {","   id: string;","   title: string;","   publishedAt: string;","   tags: string[];"," }"," "," export function toCard(story: Story) {","   return {","     id: story.id,","     title: story.title,","+    tags: story.tags.slice(0, 3),","     date: formatDate(story.publishedAt),","   };"," }"," ","-export function getFeed(stories: Story[]) {","+export function getFeed(stories: Story[], tag?: string) {","   return stories","-    .slice(0, 10)","+    .filter(story => !tag || story.tags.includes(tag))","+    .slice(0, 20)","     .map(toCard);"," }"]},{"path":"src/components/StoryCard.tsx","old":"src/components/StoryCard.tsx","key":"stageleaf-demo-v1:src/components/StoryCard.tsx","status":"M","lines":["@@ -1,8 +1,11 @@","+import { TagList } from \"./TagList\";","+"," export function StoryCard({ story }) {","   return (","-    <article>","+    <article className=\"story\">","       <h2>{story.title}</h2>","+      <TagList tags={story.tags} />","       <time>{story.date}</time>","     </article>","   );"," }"]},{"path":"src/components/TagList.tsx","old":"src/components/TagList.tsx","key":"stageleaf-demo-v1:src/components/TagList.tsx","status":"A","lines":["@@ -0,0 +1,13 @@","+export function TagList({ tags }: { tags: string[] }) {","+  if (!tags.length) return null;","+","+  return (","+    <nav className=\"tags\" aria-label=\"文章标签\">","+      {tags.map(tag => (","+        <a key={tag} href={\"/?tag=\" + encodeURIComponent(tag)}>","+          #{tag}","+        </a>","+      ))}","+    </nav>","+  );","+}"]},{"path":"src/styles/feed.css","old":"src/styles/feed.css","key":"stageleaf-demo-v1:src/styles/feed.css","status":"M","lines":["@@ -1,4 +1,10 @@"," .story {","-  padding: 12px;","-  border-bottom: 1px solid #eee;","+  padding: 16px;","+  border-bottom: 1px solid #dde4e8;","+}","+","+.tags {","+  display: flex;","+  flex-wrap: wrap;","+  gap: 8px;"," }"]},{"path":"src/legacy/limit.ts","old":"src/legacy/limit.ts","key":"stageleaf-demo-v1:src/legacy/limit.ts","status":"D","lines":["@@ -1 +0,0 @@","-export const PAGE_SIZE = 10;"]},{"path":"tests/feed.test.ts","old":"tests/feed.test.ts","key":"stageleaf-demo-v1:tests/feed.test.ts","status":"A","lines":["@@ -0,0 +1,11 @@","+import { expect, test } from \"vitest\";","+import { getFeed } from \"../src/lib/feed\";","+","+test(\"按标签筛选文章\", () => {","+  const story = {","+    id: \"1\", title: \"海边的植物\",","+    tags: [\"自然\"], publishedAt: \"2026-07-01\",","+  };","+  expect(getFeed([story], \"自然\")).toHaveLength(1);","+  expect(getFeed([story], \"摄影\")).toHaveLength(0);","+});"]},{"path":"README.md","old":"README.md","key":"stageleaf-demo-v1:README.md","status":"M","lines":["@@ -1,3 +1,4 @@"," # Fieldnotes"," ","-每页展示 10 篇文章。","+每页展示 20 篇文章。","+点击文章标签即可筛选同类内容。"]}]}};
 const $ = (s) => document.querySelector(s);
 function el(tag, parent, text, cls) {
@@ -1796,7 +1965,7 @@ function renderLines(f) {
   const box = f.body;
   box.replaceChildren();
   if (!f.lines.length) {
-    el("div", box, f.info || "仅文件元数据变更或空文件", "hunk");
+    f.meta = el("div", box, f.info || t.metadata, "hunk");
     return;
   }
   const language = f.path.split(".").pop();
@@ -1883,7 +2052,10 @@ function renderLines(f) {
 function expand(f, on) {
   f.body.hidden = !on;
   f.toggle.setAttribute("aria-expanded", String(on));
-  f.toggle.setAttribute("aria-label", (on ? "折叠 " : "展开 ") + f.path);
+  f.toggle.setAttribute(
+    "aria-label",
+    (on ? t.collapse : t.expand) + " " + f.path,
+  );
   if (on && !f.body.childNodes.length) renderLines(f);
 }
 function jump(f) {
@@ -1924,20 +2096,24 @@ function filter() {
     stats(link, [f]);
     link.onclick = () => jump(f);
   }
+  updateProgress();
+}
+function updateProgress() {
+  const visible = files.filter((f) => !f.card.hidden);
   const n = files.filter((f) => f.done).length;
   $("progress").max = files.length || 1;
   $("progress").value = n;
   $("#count").textContent = n + " / " + files.length;
   $("#next").disabled = !visible.some((f) => !f.done);
-  $("#next").textContent = n === files.length && n ? "评审完成" : "下一未读";
+  $("#next").textContent = n === files.length && n ? t.complete : t.next;
   $("#empty").hidden = !!visible.length;
   $("#empty").textContent = !files.length
-    ? $("#scope").textContent === "暂存区"
-      ? "暂存区为空"
-      : "没有本地变更"
+    ? staged
+      ? t.emptyIndex
+      : t.empty
     : n === files.length && $("#pending").checked
-      ? "全部文件已查看"
-      : "没有匹配的文件";
+      ? t.allDone
+      : t.noMatch;
 }
 function draw() {
   main.replaceChildren();
@@ -1963,7 +2139,7 @@ function draw() {
     const check = el("input", label);
     check.type = "checkbox";
     check.checked = f.done;
-    label.append(" 已查看");
+    f.caption = el("span", label, t.viewed);
     check.onchange = () => {
       f.done = check.checked;
       if (f.done) localStorage.setItem(f.key, "1");
@@ -1984,6 +2160,10 @@ async function readDiff(context) {
 async function load() {
   $("#refresh").disabled = true;
   try {
+    $("#context").setAttribute(
+      "aria-label",
+      $("#context").selectedOptions[0].textContent,
+    );
     const context = $("#context").value;
     const data = window.stageleafDemo?.[context] ?? (await readDiff(context));
     files = data.files;
@@ -1992,18 +2172,15 @@ async function load() {
       for (const s of ["+", "-"])
         f[s] = f.lines.filter((l) => l.startsWith(s)).length;
     }
-    $("#scope").textContent = window.stageleafDemo
-      ? "示例项目"
-      : data.staged
-        ? "暂存区"
-        : "全部本地变更";
+    staged = data.staged;
+    failed = false;
     $("#repo").textContent = data.repo;
-    $("#stats").textContent = files.length + " 个文件";
-    stats($("#stats"), files);
+    updateSummary();
     draw();
   } catch (e) {
     console.error(e);
-    main.textContent = "读取失败，请检查终端输出后刷新。";
+    failed = true;
+    main.textContent = t.error;
     nav.replaceChildren();
     files = [];
   } finally {
@@ -2025,7 +2202,7 @@ $("#refresh").onclick = $("#context").onchange = load;
 $("#sidebar").onclick = () => ($("aside").hidden = !$("aside").hidden);
 $("#mode").onclick = () => {
   split = !split;
-  $("#mode").textContent = split ? "切换单栏" : "切换双栏";
+  $("#mode").textContent = split ? t.mode : t.split;
   for (const f of files) {
     f.body.replaceChildren();
     if (!f.body.hidden) renderLines(f);
@@ -2033,7 +2210,7 @@ $("#mode").onclick = () => {
 };
 $("#fold").onclick = () => {
   collapsed = !collapsed;
-  $("#fold").textContent = collapsed ? "全部展开" : "全部折叠";
+  $("#fold").textContent = collapsed ? t.unfold : t.fold;
   files.forEach((f) => expand(f, !collapsed));
 };
 document.onkeydown = (e) => {
@@ -2043,6 +2220,64 @@ document.onkeydown = (e) => {
     $("#search").focus();
   }
 };
+
+let staged = false,
+  failed = false;
+const languageKey = "stageleaf.language";
+let lang =
+  localStorage.getItem(languageKey) ||
+  (/^zh/i.test(navigator.language) ? "zh" : "en");
+let t;
+function updateSummary() {
+  $("#scope").textContent = window.stageleafDemo
+    ? t.demo
+    : staged
+      ? t.staged
+      : t.scope;
+  $("#stats").textContent = t.count(files.length);
+  stats($("#stats"), files);
+}
+function translate() {
+  t = window.stageleafLocales[lang] || window.stageleafLocales.en;
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  document.title = "Stageleaf · " + (window.stageleafDemo ? t.demo : t.title);
+  $("#language").textContent = lang === "zh" ? "EN" : "中文";
+  $("#language").title = t.language;
+  $("#sidebar").title = t.tree;
+  $("#refresh").title = t.refresh;
+  $("#search").placeholder = t.search + "     /";
+  $("#search").setAttribute("aria-label", t.search);
+  $("#pendingLabel").textContent = t.pending;
+  for (const option of $("#context").options)
+    option.textContent = t.context(option.value);
+  $("#context").setAttribute(
+    "aria-label",
+    $("#context").selectedOptions[0].textContent,
+  );
+  $("#mode").textContent = split ? t.mode : t.split;
+  $("#fold").textContent = collapsed ? t.unfold : t.fold;
+  $("#next").textContent = t.next;
+  if (!$("#empty")) {
+    main.textContent = failed ? t.error : t.loading;
+    return;
+  }
+  updateSummary();
+  for (const f of files) {
+    f.caption.textContent = t.viewed;
+    f.toggle.setAttribute(
+      "aria-label",
+      (f.body.hidden ? t.expand : t.collapse) + " " + f.path,
+    );
+    if (f.meta && !f.info) f.meta.textContent = t.metadata;
+  }
+  updateProgress();
+}
+$("#language").onclick = () => {
+  lang = lang === "zh" ? "en" : "zh";
+  localStorage.setItem(languageKey, lang);
+  translate();
+};
+translate();
 load();
 </script>
 </html>

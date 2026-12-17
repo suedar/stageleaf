@@ -4,7 +4,7 @@
 
 Review local Git changes in your browser before you commit. Run `stageleaf` to see all your changes in one continuous diff, including new files. No staging required.
 
-To try the demo offline, open [docs/index.html](https://github.com/suedar/stageleaf/blob/main/docs/index.html) locally after cloning the repository. It includes seven fictional changes to a blog called Fieldnotes. The interface is currently in Simplified Chinese.
+To try the demo offline, open [docs/index.html](https://github.com/suedar/stageleaf/blob/main/docs/index.html) locally after cloning the repository. It includes seven fictional changes to a blog called Fieldnotes. The interface follows your browser language (Simplified Chinese for Chinese locales, English otherwise). Use the toolbar language button to switch. Your browser remembers the choice for this origin. CLI messages follow your terminal locale.
 
 ## Quick start
 

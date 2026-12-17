@@ -13,9 +13,16 @@ import {
 import { basename } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 
+import "./web/locales.js";
+const locale =
+  process.env.LC_ALL ||
+  process.env.LC_MESSAGES ||
+  process.env.LANG ||
+  Intl.DateTimeFormat().resolvedOptions().locale;
+const t = globalThis.stageleafLocales[/^zh/i.test(locale) ? "zh" : "en"];
 const args = process.argv.slice(2);
 if (args.includes("--help")) {
-  console.log("stageleaf [repository] [--staged] [--no-open]");
+  console.log(t.help);
   process.exit();
 }
 const staged = args.includes("--staged");
@@ -38,7 +45,7 @@ function run(env, ...args) {
 try {
   cwd = git("rev-parse", "--show-toplevel").slice(0, -1);
 } catch {
-  console.error("请指定 Git 工作目录，例如 stageleaf ~/work/project");
+  console.error(t.repo);
   process.exit(1);
 }
 
@@ -115,7 +122,7 @@ function review(context) {
       const old = fields[i++],
         path = status === "R" ? fields[i++] : old;
       const patch = patches[files.length]?.replace(/\n$/, "");
-      if (!patch || !meta.startsWith(":")) throw Error("无法匹配 Git 补丁");
+      if (!patch || !meta.startsWith(":")) throw Error(t.patch);
       const key = createHash("sha256")
         .update(JSON.stringify([cwd, meta, old, path]))
         .digest("hex");
@@ -135,12 +142,12 @@ function review(context) {
           .join(" · "),
       });
     }
-    if (files.length !== patches.length) throw Error("Git 补丁数量异常");
+    if (files.length !== patches.length) throw Error(t.mismatch);
   }
   return JSON.stringify({ repo: basename(cwd), staged, files });
 }
 const assets = new Map(
-  ["index.html", "app.js", "style.css"].map((name) => [
+  ["index.html", "locales.js", "app.js", "style.css"].map((name) => [
     name,
     readFileSync(new URL("./web/" + name, import.meta.url)),
   ]),
@@ -208,6 +215,6 @@ server.on("listening", () => {
           : "xdg-open",
       [url],
       { stdio: "ignore" },
-    ).on("error", () => console.log("请手动打开上方链接"));
+    ).on("error", () => console.log(t.open));
 });
 listen(4876);

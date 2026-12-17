@@ -182,7 +182,9 @@ const lib = "node_modules/@highlightjs/cdn-assets/";
 const script = (code) =>
   "<script>" + code.replaceAll(/<\/script/gi, "<\\/script") + "</script>";
 const html = read("web/index.html")
-  .replaceAll("本地变更", "在线演示")
+  .replace('<script src="locales.js"></script>', () =>
+    script(read("web/locales.js")),
+  )
   .replace(
     /<link rel="stylesheet".*?\/>/,
     () => "<style>" + read("web/style.css") + "</style>",

@@ -337,3 +337,100 @@ code {
 .file-toggle[aria-expanded="true"] svg {
   transform: rotate(90deg);
 }
+
+#language {
+  font-size: 13px;
+  font-weight: 500;
+  justify-content: center;
+  min-width: 46px;
+}
+#context,
+#language {
+  height: 33px;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+#context:hover,
+#language:hover {
+  border-color: #95caba;
+  background: #f5fbf8;
+}
+#context:focus-visible,
+#language:focus-visible,
+#context:open {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px #00835b1a;
+}
+@supports (appearance: base-select) {
+  #context,
+  #context::picker(select) {
+    appearance: base-select;
+  }
+  #context {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-inline: 11px;
+    font-size: 13px;
+  }
+  #context::picker-icon {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border: solid #5c6c76;
+    border-width: 0 1.6px 1.6px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  #context:open::picker-icon {
+    transform: translateY(2px) rotate(225deg);
+    border-color: var(--green);
+  }
+  #context::picker(select) {
+    margin-top: 6px;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: white;
+    box-shadow:
+      0 8px 24px #172d4221,
+      0 2px 5px #172d420a;
+  }
+  #context option {
+    padding: 7px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font: inherit;
+    gap: 14px;
+  }
+  #context option:hover,
+  #context option:focus-visible {
+    background: #f1f5f7;
+  }
+  #context option:checked {
+    background: #e1f6ed;
+    color: #07684e;
+    font-weight: 500;
+  }
+  #context option::checkmark {
+    order: 1;
+    margin-left: auto;
+  }
+}
+@media (max-width: 1250px) {
+  header {
+    padding-inline: 10px;
+    gap: 5px;
+    font-size: 13px;
+  }
+  header strong {
+    margin-right: 4px;
+  }
+  header progress {
+    width: 44px;
+  }
+  #repo {
+    max-width: 10vw;
+  }
+}

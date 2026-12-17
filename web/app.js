@@ -24,7 +24,7 @@ function renderLines(f) {
   const box = f.body;
   box.replaceChildren();
   if (!f.lines.length) {
-    el("div", box, f.info || "仅文件元数据变更或空文件", "hunk");
+    f.meta = el("div", box, f.info || t.metadata, "hunk");
     return;
   }
   const language = f.path.split(".").pop();
@@ -111,7 +111,10 @@ function renderLines(f) {
 function expand(f, on) {
   f.body.hidden = !on;
   f.toggle.setAttribute("aria-expanded", String(on));
-  f.toggle.setAttribute("aria-label", (on ? "折叠 " : "展开 ") + f.path);
+  f.toggle.setAttribute(
+    "aria-label",
+    (on ? t.collapse : t.expand) + " " + f.path,
+  );
   if (on && !f.body.childNodes.length) renderLines(f);
 }
 function jump(f) {
@@ -152,20 +155,24 @@ function filter() {
     stats(link, [f]);
     link.onclick = () => jump(f);
   }
+  updateProgress();
+}
+function updateProgress() {
+  const visible = files.filter((f) => !f.card.hidden);
   const n = files.filter((f) => f.done).length;
   $("progress").max = files.length || 1;
   $("progress").value = n;
   $("#count").textContent = n + " / " + files.length;
   $("#next").disabled = !visible.some((f) => !f.done);
-  $("#next").textContent = n === files.length && n ? "评审完成" : "下一未读";
+  $("#next").textContent = n === files.length && n ? t.complete : t.next;
   $("#empty").hidden = !!visible.length;
   $("#empty").textContent = !files.length
-    ? $("#scope").textContent === "暂存区"
-      ? "暂存区为空"
-      : "没有本地变更"
+    ? staged
+      ? t.emptyIndex
+      : t.empty
     : n === files.length && $("#pending").checked
-      ? "全部文件已查看"
-      : "没有匹配的文件";
+      ? t.allDone
+      : t.noMatch;
 }
 function draw() {
   main.replaceChildren();
@@ -191,7 +198,7 @@ function draw() {
     const check = el("input", label);
     check.type = "checkbox";
     check.checked = f.done;
-    label.append(" 已查看");
+    f.caption = el("span", label, t.viewed);
     check.onchange = () => {
       f.done = check.checked;
       if (f.done) localStorage.setItem(f.key, "1");
@@ -212,6 +219,10 @@ async function readDiff(context) {
 async function load() {
   $("#refresh").disabled = true;
   try {
+    $("#context").setAttribute(
+      "aria-label",
+      $("#context").selectedOptions[0].textContent,
+    );
     const context = $("#context").value;
     const data = window.stageleafDemo?.[context] ?? (await readDiff(context));
     files = data.files;
@@ -220,18 +231,15 @@ async function load() {
       for (const s of ["+", "-"])
         f[s] = f.lines.filter((l) => l.startsWith(s)).length;
     }
-    $("#scope").textContent = window.stageleafDemo
-      ? "示例项目"
-      : data.staged
-        ? "暂存区"
-        : "全部本地变更";
+    staged = data.staged;
+    failed = false;
     $("#repo").textContent = data.repo;
-    $("#stats").textContent = files.length + " 个文件";
-    stats($("#stats"), files);
+    updateSummary();
     draw();
   } catch (e) {
     console.error(e);
-    main.textContent = "读取失败，请检查终端输出后刷新。";
+    failed = true;
+    main.textContent = t.error;
     nav.replaceChildren();
     files = [];
   } finally {
@@ -253,7 +261,7 @@ $("#refresh").onclick = $("#context").onchange = load;
 $("#sidebar").onclick = () => ($("aside").hidden = !$("aside").hidden);
 $("#mode").onclick = () => {
   split = !split;
-  $("#mode").textContent = split ? "切换单栏" : "切换双栏";
+  $("#mode").textContent = split ? t.mode : t.split;
   for (const f of files) {
     f.body.replaceChildren();
     if (!f.body.hidden) renderLines(f);
@@ -261,7 +269,7 @@ $("#mode").onclick = () => {
 };
 $("#fold").onclick = () => {
   collapsed = !collapsed;
-  $("#fold").textContent = collapsed ? "全部展开" : "全部折叠";
+  $("#fold").textContent = collapsed ? t.unfold : t.fold;
   files.forEach((f) => expand(f, !collapsed));
 };
 document.onkeydown = (e) => {
@@ -271,4 +279,62 @@ document.onkeydown = (e) => {
     $("#search").focus();
   }
 };
+
+let staged = false,
+  failed = false;
+const languageKey = "stageleaf.language";
+let lang =
+  localStorage.getItem(languageKey) ||
+  (/^zh/i.test(navigator.language) ? "zh" : "en");
+let t;
+function updateSummary() {
+  $("#scope").textContent = window.stageleafDemo
+    ? t.demo
+    : staged
+      ? t.staged
+      : t.scope;
+  $("#stats").textContent = t.count(files.length);
+  stats($("#stats"), files);
+}
+function translate() {
+  t = window.stageleafLocales[lang] || window.stageleafLocales.en;
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  document.title = "Stageleaf · " + (window.stageleafDemo ? t.demo : t.title);
+  $("#language").textContent = lang === "zh" ? "EN" : "中文";
+  $("#language").title = t.language;
+  $("#sidebar").title = t.tree;
+  $("#refresh").title = t.refresh;
+  $("#search").placeholder = t.search + "     /";
+  $("#search").setAttribute("aria-label", t.search);
+  $("#pendingLabel").textContent = t.pending;
+  for (const option of $("#context").options)
+    option.textContent = t.context(option.value);
+  $("#context").setAttribute(
+    "aria-label",
+    $("#context").selectedOptions[0].textContent,
+  );
+  $("#mode").textContent = split ? t.mode : t.split;
+  $("#fold").textContent = collapsed ? t.unfold : t.fold;
+  $("#next").textContent = t.next;
+  if (!$("#empty")) {
+    main.textContent = failed ? t.error : t.loading;
+    return;
+  }
+  updateSummary();
+  for (const f of files) {
+    f.caption.textContent = t.viewed;
+    f.toggle.setAttribute(
+      "aria-label",
+      (f.body.hidden ? t.expand : t.collapse) + " " + f.path,
+    );
+    if (f.meta && !f.info) f.meta.textContent = t.metadata;
+  }
+  updateProgress();
+}
+$("#language").onclick = () => {
+  lang = lang === "zh" ? "en" : "zh";
+  localStorage.setItem(languageKey, lang);
+  translate();
+};
+translate();
 load();

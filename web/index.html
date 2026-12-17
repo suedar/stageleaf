@@ -24,6 +24,7 @@
     >
     <span id="repo"></span><small id="scope"></small><span id="stats"></span>
     <div class="space"></div>
+    <button id="language"></button>
     <select id="context" aria-label="上下文">
       <option value="3">上下文 3 行</option>
       <option value="15">上下文 15 行</option>
@@ -42,11 +43,12 @@
         placeholder="搜索文件     /"
         aria-label="搜索文件"
       />
-      <label><input type="checkbox" id="pending" /> 仅看未查看</label>
+      <label><input type="checkbox" id="pending" /><span id="pendingLabel"></span></label>
       <nav></nav>
     </aside>
     <main>读取本地变更…</main>
   </div>
   <script src="highlight.js"></script>
+  <script src="locales.js"></script>
   <script src="app.js"></script>
 </html>
