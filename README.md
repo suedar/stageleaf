@@ -38,7 +38,7 @@ If you stage a line and then edit it again, the default view shows the latest ve
 
 - Press `/` to search file paths. Select a file in the tree to jump to its diff.
 - In split view, the left side shows the baseline and the right side shows the version you're reviewing. Switch to unified view or choose 3, 15, or 100 lines of context. Stageleaf pairs changed lines in order and highlights the text between their common prefix and suffix.
-- Click a file heading to collapse it. Check **已查看** (Viewed) to mark it as reviewed and collapse it. Select **仅看未查看** (Unreviewed only) to focus on the remaining files.
+- Click a file heading to collapse it. Check **Viewed** to mark it as reviewed and collapse it. Select **Unreviewed only** to focus on the remaining files.
 - Save your edits, then click **↻** to refresh. Review marks live in your browser's local storage, keyed by repository, path, and Git object IDs. A changed file needs a fresh review. Progress is separate across browsers and ports.
 
 ## How local review works
