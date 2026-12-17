@@ -1,0 +1,24 @@
+{
+  "name": "stageleaf",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "stageleaf": "cli.js"
+  },
+  "files": [
+    "cli.js",
+    "web"
+  ],
+  "scripts": {
+    "start": "node cli.js",
+    "test": "node --test",
+    "demo": "node demo.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@highlightjs/cdn-assets": "^11.13.0"
+  }
+}
