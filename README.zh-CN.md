@@ -1,6 +1,6 @@
 # Stageleaf
 
-[English](README.md) · **简体中文**
+[English](README.md) · **简体中文** · **[在线体验](https://suedar.github.io/stageleaf/)**
 
 直接运行 `stageleaf`，无需手动暂存。默认比较 HEAD 和当前工作区，包含已暂存、未暂存以及 Git 未忽略的新文件。部分暂存时显示最终内容，已抵消的修改不会出现。支持首次提交前的仓库。
 

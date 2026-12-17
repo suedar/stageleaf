@@ -1,10 +1,10 @@
 # Stageleaf
 
-**English** · [简体中文](README.zh-CN.md)
+**English** · [简体中文](README.zh-CN.md) · **[Live Demo](https://suedar.github.io/stageleaf/)**
 
 Review local Git changes in your browser before you commit. Run `stageleaf` to see all your changes in one continuous diff, including new files. No staging required.
 
-**Try the demo** by opening [docs/index.html](docs/index.html) locally after cloning the repository. It includes seven fictional changes to a blog called Fieldnotes and works offline. The interface is currently in Simplified Chinese.
+To try the demo offline, open [docs/index.html](docs/index.html) locally after cloning the repository. It includes seven fictional changes to a blog called Fieldnotes. The interface is currently in Simplified Chinese.
 
 ## Quick start
 
