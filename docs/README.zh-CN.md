@@ -1,21 +1,29 @@
 # Stageleaf
 
-[English](README.md) · **简体中文** · **[在线体验](https://suedar.github.io/stageleaf/)**
+[English](../README.md) · **简体中文** · **[在线体验](https://suedar.github.io/stageleaf/)** · [npm](https://www.npmjs.com/package/stageleaf)
 
-直接运行 `stageleaf`，无需手动暂存。默认比较 HEAD 和当前工作区，包含已暂存、未暂存以及 Git 未忽略的新文件。部分暂存时显示最终内容，已抵消的修改不会出现。支持首次提交前的仓库。
+无需手动暂存。默认比较 HEAD 和当前工作区，包含已暂存、未暂存以及 Git 未忽略的新文件。部分暂存时显示最终内容，已抵消的修改不会出现。支持首次提交前的仓库。
 
-运行 `stageleaf --staged` 只查看将要提交的内容。
+运行 `npx stageleaf --staged` 只查看将要提交的内容。
 
 ## 快速开始
 
-需要 Node.js 20+ 和 Git。在工具目录执行
+需要 Node.js 20+ 和 Git。在要评审的 Git 仓库中运行以下命令。
 
 ```sh
-npm ci
-npm start -- /path/to/repository
+npx stageleaf
 ```
 
-也可以在工具目录执行一次 `npm link`，然后在任意 Git 仓库运行 `stageleaf`。默认打开浏览器，传入 `--no-open` 可只打印地址。按 Ctrl+C 停止。
+默认打开浏览器，传入 `--no-open` 可只打印地址。按 Ctrl+C 停止。
+
+### 从源码运行
+
+```sh
+git clone https://github.com/suedar/stageleaf.git
+cd stageleaf
+npm ci
+npm start -- /path/to/your/repository
+```
 
 ## 评审
 
@@ -34,7 +42,7 @@ MIT
 
 ## 静态演示
 
-直接打开 [docs/index.html](docs/index.html) 即可离线体验。页面内嵌虚构博客 Fieldnotes 的 7 个文件变更、样式和高亮脚本。评审进度仅保存在访问者的浏览器中。
+直接打开 [docs/index.html](index.html) 即可离线体验。页面内嵌虚构博客 Fieldnotes 的 7 个文件变更、样式和高亮脚本。评审进度仅保存在访问者的浏览器中。
 
 部署时可将 `docs/index.html` 上传到静态托管服务。使用 GitHub Pages 时，在仓库 Settings → Pages 中选择 Deploy from a branch，选择包含此文件的分支及 `/docs` 目录，保存即可。
 

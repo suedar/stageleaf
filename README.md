@@ -1,25 +1,26 @@
 # Stageleaf
 
-**English** · [简体中文](README.zh-CN.md) · **[Live Demo](https://suedar.github.io/stageleaf/)**
+**English** · [简体中文](https://github.com/suedar/stageleaf/blob/main/docs/README.zh-CN.md) · **[Live Demo](https://suedar.github.io/stageleaf/)** · [npm](https://www.npmjs.com/package/stageleaf)
 
 Review local Git changes in your browser before you commit. Run `stageleaf` to see all your changes in one continuous diff, including new files. No staging required.
 
-To try the demo offline, open [docs/index.html](docs/index.html) locally after cloning the repository. It includes seven fictional changes to a blog called Fieldnotes. The interface is currently in Simplified Chinese.
+To try the demo offline, open [docs/index.html](https://github.com/suedar/stageleaf/blob/main/docs/index.html) locally after cloning the repository. It includes seven fictional changes to a blog called Fieldnotes. The interface is currently in Simplified Chinese.
 
 ## Quick start
 
-You'll need Node.js 20 or later and Git. From the Stageleaf directory, run:
+With Node.js 20+ and Git installed, run this from the repository you want to review.
 
 ```sh
-npm ci
-npm start -- /path/to/your/repository
+npx stageleaf
 ```
 
-To use the command from any Git working tree, run `npm link` once in the Stageleaf directory. Then switch to the project you want to review:
+### Run from source
 
 ```sh
-cd /path/to/your/repository
-stageleaf
+git clone https://github.com/suedar/stageleaf.git
+cd stageleaf
+npm ci
+npm start -- /path/to/your/repository
 ```
 
 Stageleaf opens your browser automatically. Add `--no-open` to print the local URL without opening a browser. Press `Ctrl+C` in the terminal to stop the server.
@@ -28,8 +29,8 @@ Stageleaf opens your browser automatically. Add `--no-open` to print the local U
 
 | Command | What you see |
 | --- | --- |
-| `stageleaf` | The difference between `HEAD` and your working tree, including staged edits, unstaged edits, and new files that Git doesn't ignore. |
-| `stageleaf --staged` | The difference between `HEAD` and your Git index. Use this to check what your next commit will contain. |
+| `npx stageleaf` | The difference between `HEAD` and your working tree, including staged edits, unstaged edits, and new files that Git doesn't ignore. |
+| `npx stageleaf --staged` | The difference between `HEAD` and your Git index. Use this to check what your next commit will contain. |
 
 If you stage a line and then edit it again, the default view shows the latest version on disk. If the second edit restores the original line, it disappears from the default diff but remains visible in `--staged`. Both modes work before your first commit.
 
@@ -54,10 +55,10 @@ Run `npm test` to execute the integration tests in temporary Git repositories.
 
 ### Build and publish the demo
 
-Run `npm ci` and `npm run demo` after changing the interface or the fixtures in [demo.js](demo.js). Commit the regenerated [docs/index.html](docs/index.html) alongside your changes. The generator compares only the built-in examples. The resulting page includes all styles, scripts, and sample diffs in one file.
+Run `npm ci` and `npm run demo` after changing the interface or the fixtures in [demo.js](https://github.com/suedar/stageleaf/blob/main/demo.js). Commit the regenerated [docs/index.html](https://github.com/suedar/stageleaf/blob/main/docs/index.html) alongside your changes. The generator compares only the built-in examples. The resulting page includes all styles, scripts, and sample diffs in one file.
 
 Upload the HTML file to any static host. For GitHub Pages, go to **Settings → Pages**, choose **Deploy from a branch**, select the branch containing the demo and the **/docs** folder, then save.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/suedar/stageleaf/blob/main/LICENSE)
